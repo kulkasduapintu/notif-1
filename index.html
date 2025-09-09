@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Notifikasi</title>
+  <style>
+    :root{
+      --bg: #f0f0f5;
+      --card-bg: #fff;
+      --title: #000;
+      --text: #333;
+      --muted: #777;
+      --accent: #007aff;
+      --radius: 18px;
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body.dark{
+      --bg: #000;
+      --card-bg: #1c1c1e;
+      --title: #fff;
+      --text: #e5e5ea;
+      --muted: #8e8e93;
+      --accent: #0a84ff;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{
+      height:100%;
+      width:100%;
+      background:var(--bg);
+      font-family:var(--font-family);
+      -webkit-font-smoothing:antialiased;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      transition:background .4s ease,color .4s ease;
+    }
+
+    .notif-card{
+      width:92%;
+      max-width:420px;
+      background:var(--card-bg);
+      border-radius:var(--radius);
+      box-shadow:0 8px 20px rgba(0,0,0,0.15);
+      padding:14px 16px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      transition:background .4s ease,color .4s ease,box-shadow .4s ease,transform .3s ease,opacity .3s ease;
+      animation:fadeIn .5s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from{opacity:0;transform:translateY(20px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+
+    @keyframes fadeOut {
+      from{opacity:1;transform:translateY(0)}
+      to{opacity:0;transform:translateY(-20px)}
+    }
+
+    .header{display:flex;align-items:center;justify-content:space-between}
+    .app-name{font-weight:600;font-size:14px;color:var(--title)}
+    .time{font-size:12px;color:var(--muted)}
+
+    .title{font-size:15px;font-weight:600;color:var(--title);transition:color .4s ease}
+    .message{font-size:14px;color:var(--text);line-height:1.4;transition:color .4s ease}
+
+    .actions{margin-top:10px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+    .btn{
+      padding:6px 14px;
+      border-radius:10px;
+      font-size:14px;
+      font-weight:500;
+      text-decoration:none;
+      cursor:pointer;
+      transition:background .4s ease,color .4s ease,transform .2s ease
+    }
+    .btn:hover{transform:scale(1.05)}
+    .btn.ok{background:var(--accent);color:#fff}
+    .btn.ignore{background:#ccc;color:#000}
+    .btn.end{background:#e74c3c;color:#fff}
+
+    body.dark .btn.ok{background:var(--accent);color:#fff}
+    body.dark .btn.ignore{background:#444;color:#fff}
+
+    .theme-toggle,.lang-toggle{
+      margin-bottom:10px;
+      cursor:pointer;
+      background:transparent;
+      border:1px solid var(--muted);
+      padding:6px 12px;
+      border-radius:8px;
+      color:var(--text);
+      font-size:14px;
+      transition:all .3s ease
+    }
+    .theme-toggle:hover,.lang-toggle:hover{background:rgba(0,0,0,0.05)}
+    body.dark .theme-toggle:hover,
+    body.dark .lang-toggle:hover{background:rgba(255,255,255,0.1)}
+
+    .top-controls{
+      position:absolute;
+      top:20px;
+      display:flex;
+      gap:10px;
+    }
+
+    @media(max-width:420px){
+      .notif-card{padding:12px 14px}
+      .title{font-size:14px}
+      .message{font-size:13px}
+    }
+  </style>
+</head>
+<body>
+  <div class="top-controls">
+    <button class="theme-toggle" id="themeToggle">🌞Dark Mode</button>
+    <button class="lang-toggle" id="langToggle">ID</button>
+  </div>
+
+  <div class="notif-container" id="notifContainer"></div>
+
+  <script>
+    const CONFIGS = [
+      {
+        app_name_id: 'Notifikasi',
+        app_name_en: 'Notification',
+        name_id: 'Della Safira',
+        name_en: 'Della Safira',
+        phone: '6283103168236',
+        message_id: 'Sebelumnya mohon maaf ya bu, saya sampaikan dengan cara seperti ini hehe.. saya malu soalnya kalau harus menyampaikan langsung ke Bu Widya😭',
+        message_en: 'First of all, I sincerely apologize Ma\'am, I have to say it this way hehe.. I feel too shy if I have to convey it directly to Ma\'am Widya😭',
+        time_id: 'Baru saja',
+        time_en: 'Just now'
+      },
+      {
+        app_name_id: 'Notifikasi',
+        app_name_en: 'Notification',
+        name_id: 'Della Safira',
+        name_en: 'Della Safira',
+        phone: '6283103168236',
+        message_id: 'bacanya pelan-pelan aja ya bu🙏',
+        message_en: 'Please read it slowly Ma\'am🙏',
+        time_id: 'Baru saja',
+        time_en: 'Just now'
+      },
+      {
+        app_name_id: 'Notifikasi',
+        app_name_en: 'Notification',
+        name_id: 'Della Safira',
+        name_en: 'Della Safira',
+        phone: '6283103168236',
+        message_id: 'Jujur.. saya sedih lihat Bu Widya makin kurus🥹 Terlepas dari apa yg sedang Bu Widya hadapi, Saya ga mau minta Bu Widya buat lebih sabar lagi, ga mau bilang mending beribadah/berdoa lebih giat lagi karena saya gada di posisi Bu Widya. Saya cuma mau bilang semoga Bu Widya tidurnya pelan² bisa lebih nyenyak lagi, pelan² makannya mulai banyak lagi, pelan² sakitnya mulai berkurang, dan setiap pagi matanya mulai tidak terlihat sendu lagi. Saya ga tahu berapa lama pulihnya, tapi semoga Bu Widya bisa bertahan untuk setiap doa yg dilangitkan. Proud of you, terimakasih sudah bertahan🥹🫶🏻',
+        message_en: 'Honestly.. I feel sad seeing Ma\'am Widya getting thinner🥹 Regardless of what Ma\'am Widya is going through, I just want to say.. I don\'t want to ask you to be more patient, I don\'t want to say you should pray harder because I\'m not in your position. I only want to say that hopefully you can slowly sleep more soundly, slowly eat more again, slowly feel less pain, and every morning your eyes no longer look gloomy. I don\'t know how long it will take to recover, but I hope you can endure for every prayer sent up. Proud of you, thank you for holding on🥹🫶🏻',
+        time_id: 'Baru saja',
+        time_en: 'Just now'
+      },
+      {
+        app_name_id: 'Notifikasi',
+        app_name_en: 'Notification',
+        name_id: 'Della Safira',
+        name_en: 'Della Safira',
+        phone: '6283103168236',
+        message_id: 'Sehat selalu Bu Widya❤️',
+        message_en: 'Stay healthy Ma\'am Widya❤️',
+        time_id: 'Baru saja',
+        time_en: 'Just now'
+      }
+    ];
+
+    let replyMessage_id = "Terimakasih sudah membalas pesan ini Bu Widya🙏";
+    let replyMessage_en = "Thank you for replying to this message Ma'am Widya🙏";
+    let currentIndex = 0;
+    let currentLang = 'id';
+
+    function showNotification(index){
+      const cfg = CONFIGS[index];
+      const container = document.getElementById('notifContainer');
+      container.innerHTML = '';
+
+      const card = document.createElement('div');
+      card.className = 'notif-card';
+
+      const isLast = (index === CONFIGS.length - 1);
+
+      const appName = currentLang === 'id' ? cfg.app_name_id : cfg.app_name_en;
+      const name = currentLang === 'id' ? cfg.name_id : cfg.name_en;
+      const messageText = currentLang === 'id' ? cfg.message_id : cfg.message_en;
+      const timeText = currentLang === 'id' ? cfg.time_id : cfg.time_en;
+      const replyMessage = currentLang === 'id' ? replyMessage_id : replyMessage_en;
+
+      card.innerHTML = `
+        <div class="header">
+          <div class="app-name">${appName}</div>
+          <div class="time">${timeText}</div>
+        </div>
+        <div class="title">${name}</div>
+        <div class="message">${messageText}</div>
+        <div class="actions">
+          ${isLast
+            ? `<a class="btn ok" target="_blank" rel="noopener" href="https://wa.me/${cfg.phone}?text=${encodeURIComponent(replyMessage)}">${currentLang === 'id' ? 'Balas' : 'Reply'}</a>
+               <button class="btn ignore" id="ignoreBtn">${currentLang === 'id' ? 'Abaikan' : 'Ignore'}</button>`
+            : `<button class="btn ok" id="nextBtn">${currentLang === 'id' ? 'OK' : 'OK'}</button>`}
+        </div>
+      `;
+
+      container.appendChild(card);
+
+      if(!isLast){
+        document.getElementById('nextBtn').addEventListener('click', ()=>{
+          currentIndex++;
+          showNotification(currentIndex);
+        });
+      } else {
+        document.getElementById('ignoreBtn').addEventListener('click', ()=>{
+          card.style.animation = 'fadeOut .5s ease forwards';
+          setTimeout(()=>{
+            container.innerHTML = '';
+            const thanks = document.createElement('div');
+            thanks.className = 'notif-card';
+            thanks.innerHTML = `
+              <div class="header">
+                <div class="app-name">${currentLang === 'id' ? 'Notifikasi' : 'Notification'}</div>
+                <div class="time">${currentLang === 'id' ? 'Sekarang' : 'Now'}</div>
+              </div>
+              <div class="title">${currentLang === 'id' ? 'Pesan Terakhir' : 'Final Message'}</div>
+              <div class="message">${currentLang === 'id' ? 'Terimakasih sudah membaca sampai selesai bu 🙏' : 'Thank you for reading until the end Ma\'am 🙏'}</div>
+              <div class="actions">
+                <button class="btn end" id="endBtn">End</button>
+              </div>
+            `;
+            container.appendChild(thanks);
+            document.getElementById('endBtn').addEventListener('click', ()=>{ window.close(); history.back(); });
+          },500);
+        });
+      }
+    }
+
+    showNotification(currentIndex);
+
+    // Theme toggle
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      if(document.body.classList.contains('dark')){
+        themeToggle.textContent = '🌙Light Mode';
+      } else {
+        themeToggle.textContent = '🌞Dark Mode';
+      }
+    });
+
+    // Language toggle
+    const langToggle = document.getElementById('langToggle');
+    langToggle.addEventListener('click', () => {
+      currentLang = currentLang === 'id' ? 'en' : 'id';
+      langToggle.textContent = currentLang.toUpperCase();
+      showNotification(currentIndex);
+    });
+  </script>
+</body>
+</html>
